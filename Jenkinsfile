@@ -22,7 +22,7 @@ pipeline {
                         versions:commit'
                     def matcher = readFile('pom.xml') =~ '<version>(.+)</version>'
                     def version = matcher[0][1]
-                    env.IMAGE_NAME = "$version-$BUILD_NUMBER"
+                    env.IMAGE_NAME = "java-maven-$version-$BUILD_NUMBER"
                 }
             }
         }
@@ -36,9 +36,9 @@ pipeline {
             steps {
                 script {
                     echo 'building the docker image...'
-                    buildImage(env.IMAGE_NAME)
+                    buildImage 'justphit/demo-app:$IMAGE_NAME'
                     dockerLogin()
-                    dockerPush(env.IMAGE_NAME)
+                    dockerPush 'justphit/demo-app:$IMAGE_NAME'
                 }
             }
         }
