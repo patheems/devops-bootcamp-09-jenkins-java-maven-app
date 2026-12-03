@@ -12,6 +12,9 @@ pipeline {
     tools {
         maven 'maven-3.10'
     }
+    environment {
+        DOCKER_REPO = 'justphit/demo-app'
+    }
     stages {
         stage("increment version") {
             steps {
@@ -23,6 +26,7 @@ pipeline {
                     def matcher = readFile('pom.xml') =~ '<version>(.+)</version>'
                     def version = matcher[0][1]
                     env.IMAGE_NAME = "java-maven-$version-$BUILD_NUMBER"
+                    env.IMAGE = "${env.DOCKER_REPO}:${env.IMAGE_NAME}"
                 }
             }
         }
@@ -36,16 +40,16 @@ pipeline {
             steps {
                 script {
                     echo 'building the docker image...'
-                    buildImage 'justphit/demo-app:$IMAGE_NAME'
+                    buildImage(env.IMAGE)
                     dockerLogin()
-                    dockerPush 'justphit/demo-app:$IMAGE_NAME'
+                    dockerPush(env.IMAGE)
                 }
             }
         }
         stage('deploy') {
             steps {
                 script {
-                    ec2Deploy(env.IMAGE_NAME)
+                    ec2Deploy(env.IMAGE)
                 }
             }
         }
