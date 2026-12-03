@@ -12,8 +12,18 @@ pipeline {
     tools {
         maven 'maven-3.10'
     }
-    environment {
-        IMAGE_NAME = 'justphit/demo-app:java-maven-1.0'
+    stage("increment version") {
+        steps {
+            script {
+                echo 'Incrementing app version'
+                sh 'mvn build-helper:parse-version versions:set \
+                    -DnewVersion=\\\${parsedVersion.majorVersion}.\\\${parsedVersion.minorVersion}.\\\${parsedVersion.nextIncrementalVersion} \
+                    versions:commit'
+                def matcher = readFile('pom.xml') =~ '<version>(.+)</version>'
+                def version = matcher[0][1]
+                env.IMAGE_NAME = "$version-$BUILD_NUMBER"
+            }
+        }
     }
     stages {
         stage('build app') {
@@ -36,6 +46,20 @@ pipeline {
             steps {
                 script {
                     ec2Deploy(env.IMAGE_NAME)
+                }
+            }
+        }
+        stage("commit version update") {
+            steps {
+                script {
+                     withCredentials([gitUsernamePassword(credentialsId: 'github-credentials', gitToolName: 'Default')]) {
+                        sh 'git config user.email "jenkins@example.com"'
+                        sh 'git config user.name "jenkins"'
+
+                        sh 'git add .'
+                        sh 'git commit -m "ci: version bump"'
+                        sh 'git push origin HEAD:feature/jenkins-jobs'
+                    }
                 }
             }
         }
