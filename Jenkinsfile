@@ -10,7 +10,7 @@ library identifier: 'jenkins-shared-library@main', retriever: modernSCM(
 pipeline {
     agent any
     tools {
-        maven 'Maven'
+        maven 'maven-3.10'
     }
     environment {
         IMAGE_NAME = 'justphit/demo-app:java-maven-1.0'
