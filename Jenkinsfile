@@ -62,7 +62,7 @@ pipeline {
 
                         sh 'git add .'
                         sh 'git commit -m "ci: version bump"'
-                        sh 'git push origin HEAD:feature/jenkins-jobs'
+                        sh 'git push'
                     }
                 }
             }
